@@ -51,9 +51,7 @@ PlasmaMLPALLASPrimaryGeneratorAction::PlasmaMLPALLASPrimaryGeneratorAction(size_
     : NEventsGenerated(N),
       numThreads(numThreads),
       G4VUserPrimaryGeneratorAction(),
-      particleGun(nullptr),
-      flag_MT(pMT),
-      currentEvent(0)
+      flag_MT(pMT)
 {
   fPrimaryGeneratorMessenger = new PlasmaMLPALLASPrimaryGeneratorMessenger(this);
   particleGun = new G4ParticleGun(1);
@@ -93,7 +91,7 @@ void PlasmaMLPALLASPrimaryGeneratorAction::UpdateParticleDefinition()
  * @param startTime Start time of the simulation.
  */
 void PlasmaMLPALLASPrimaryGeneratorAction::ShowProgress(
-    double progress,
+    const double progress,
     std::chrono::high_resolution_clock::time_point startTime)
 {
     int barWidth = 70;
@@ -183,14 +181,14 @@ void PlasmaMLPALLASPrimaryGeneratorAction::GeneratePrimaries(G4Event *anEvent)
                       MomentumDirectionY * std::tan(params.zp)));
 
     particleGun->GeneratePrimaryVertex(anEvent);
-    currentParticleNumber++;
+    ++currentParticleNumber;
   }
 
   // ############################ CASE 2 : GENERATION FROM GPS ############################
   else if (status == 0)
   {
     particleSource->GeneratePrimaryVertex(anEvent);
-    currentParticleNumber++;
+    ++currentParticleNumber;
   }
 
   else
@@ -202,7 +200,7 @@ void PlasmaMLPALLASPrimaryGeneratorAction::GeneratePrimaries(G4Event *anEvent)
   
   if (threadID == 0)
     {
-      ShowProgress(double(currentParticleNumber) / double(NEventsGenerated), startTime);
+      ShowProgress(static_cast<double>(currentParticleNumber) / double(NEventsGenerated), startTime);
     }
     
 }

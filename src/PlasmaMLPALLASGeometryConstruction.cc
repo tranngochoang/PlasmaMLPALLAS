@@ -73,6 +73,7 @@ PlasmaMLPALLASGeometryConstruction::PlasmaMLPALLASGeometryConstruction()
 {
     Geom = new Geometry();
     fGeometryMessenger = new PlasmaMLPALLASGeometryMessenger(this);
+    //who will take care of releasing fGeometryMessenger and Geom? memory leak?
 }
 
 /**
@@ -83,8 +84,7 @@ PlasmaMLPALLASGeometryConstruction::~PlasmaMLPALLASGeometryConstruction() = defa
 /**
  * @brief Print a summary of the current geometry setup.
  */
-void PlasmaMLPALLASGeometryConstruction::Print() const
-{
+void PlasmaMLPALLASGeometryConstruction::Print() {
   G4cout << "\n------------------------------------------------------" << G4endl;
   G4cout << "-----------------------------------------------------" << G4endl;
 }
@@ -145,7 +145,7 @@ void PlasmaMLPALLASGeometryConstruction::SetLogicalVolumeColor(
     magenta->SetVisibility(true);
 
     // Apply selected color
-    if      (Color == "invis")   LogicalVolume->SetVisAttributes(invis);
+    if      (Color == "invis")   {LogicalVolume->SetVisAttributes(invis);}//better like this
     else if (Color == "black")   LogicalVolume->SetVisAttributes(black);
     else if (Color == "white")   LogicalVolume->SetVisAttributes(white);
     else if (Color == "gray")    LogicalVolume->SetVisAttributes(gray);
@@ -206,7 +206,7 @@ void PlasmaMLPALLASGeometryConstruction::ConstructQuadrupolesVolume()
     SetLogicalVolumeColor(LogicalQ4Volume, "gray");
 
     // Place volumes
-    G4double Position_Q1 = fSourceQ1Distance + fQ1Length / 2;
+    const G4double Position_Q1 = fSourceQ1Distance + fQ1Length / 2;
     G4double Position_Q2 = Position_Q1 + fQ1Length / 2 + fQ1Q2Distance + fQ2Length / 2;
     G4double Position_Q3 = Position_Q2 + fQ2Length / 2 + fQ2Q3Distance + fQ3Length / 2;
     G4double Position_Q4 = Position_Q3 + fQ3Length / 2 + fQ3Q4Distance + fQ4Length / 2;

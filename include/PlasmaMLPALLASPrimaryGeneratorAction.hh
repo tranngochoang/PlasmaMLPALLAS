@@ -81,7 +81,7 @@ private:
      * @param progress Current progress (0.0–1.0).
      * @param startTime Time when event generation started.
      */
-    void ShowProgress(double progress, std::chrono::high_resolution_clock::time_point startTime);
+    static void ShowProgress(double progress, std::chrono::high_resolution_clock::time_point startTime);
 
     size_t NEventsGenerated = 0;   /**< Number of events already generated */
     size_t currentEvent = 0;       /**< Current event index */

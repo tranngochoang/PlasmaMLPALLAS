@@ -137,78 +137,85 @@ G4double symmetrizedFunctionS(G4double *x, G4double *par)
  * @param point Array [x,y,z,t] with position and time
  * @param bField Output array [Bx,By,Bz]
  */
+
+//this function is too long, split it into smaller functions
 void PlasmaMLPALLASMagneticField::GetFieldValue(const G4double point[4], G4double *bField) const
 {
-    G4double x = point[0];
-    G4double y = point[1];
-    G4double z = point[2];
+    const G4double posX = point[0];
+    const G4double posY = point[1];
+    const G4double posZ = point[2];
 
-    bField[0] = 0.;
-    bField[1] = 0.;
-    bField[2] = 0.;
+    InitializeFieldToZero(bField);
 
     if (!StatusMapBField)
     {
-        // Constant dipole approximation
-        static TF1 ConstantS("ConstantS", "x > 3270 && x < 3599 ? 1 : 0", 3100, 3800);
-        static TF1 ConstantY("ConstantY", "x > -150 && x < 150 ? 1 : 0", -1000, 1000);
-
-        bField[0] = -ConstantDipoleBField * ConstantS.Eval(y) * ConstantY.Eval(z);
+        bField[0] = CalculateConstantDipoleField(posY, posZ);
     }
     else
     {
-        // Field map mode using fitted functions
-        static TF1 fitFuncY("fitFuncY", symmetrizedFunctionY, -0.15, 0.15, 7);
-        static TF1 fitFuncS("fitFuncS", symmetrizedFunctionS, 3.0995, 3.7995, 7);
-
-        static bool paramsInitialized = false;
-        if (!paramsInitialized)
-        {
-            fitFuncY.SetParameters(-1.05579 + 1.15, -0.985, -1.03649 + 1.15, 0.0307999, 721.501, -1.58778 + 1.15, 0.141887);
-            fitFuncS.SetParameters(0.169992 + 3.4495, -0.806796, 0.193481 + 3.4495, 0.0405178, 1.9817, 0.0119007 + 3.4495, 0.0946281);
-            paramsInitialized = true;
-        }
-
-        bField[0] = -fitFuncY.Eval(z / 1000) * fitFuncS.Eval(y / 1000) * CLHEP::tesla;
+        bField[0] = CalculateFieldMapMode(posY, posZ);
     }
 
-    // Quadrupole contributions
-    G4double Q1_begin = qdrift[0];
-    G4double Q1_end = Q1_begin + qlength[0];
-    G4double Q2_begin = Q1_end + qdrift[1];
-    G4double Q2_end = Q2_begin + qlength[1];
-    G4double Q3_begin = Q2_end + qdrift[2];
-    G4double Q3_end = Q3_begin + qlength[2];
-    G4double Q4_begin = Q3_end + qdrift[3];
-    G4double Q4_end = Q4_begin + qlength[3];
-
-    if (x > -20 && x < 20 && z > -20 && z < 20)
+    if (InQuadrupoleRange(posX, posZ))
     {
-        if (y > Q1_begin && y < Q1_end)
-        {
-            bField[0] = gradients[0]*(z*CLHEP::mm);
-            bField[2] = -gradients[0]*(x*CLHEP::mm);
-        }
+        ApplyQuadrupoleContributions(posY, posX, posZ, bField);
+    }
+}
 
-        if (y > Q2_begin && y < Q2_end)
-        {
-            bField[0] = gradients[1]*(z*CLHEP::mm);
-            bField[2] = -gradients[1]*(x*CLHEP::mm);
-        }
+void PlasmaMLPALLASMagneticField::InitializeFieldToZero(G4double *bField) {
+    bField[0] = bField[1] = bField[2] = 0.;
+}
 
-        if (y > Q3_begin && y < Q3_end)
-        {
-            bField[0] = gradients[2]*(z*CLHEP::mm);
-            bField[2] = -gradients[2]*(x*CLHEP::mm);
-        }
+G4double PlasmaMLPALLASMagneticField::CalculateConstantDipoleField(G4double posY, G4double posZ) const
+{
+    static TF1 ConstantS("ConstantS", "x > 3270 && x < 3599 ? 1 : 0", 3100, 3800);
+    static TF1 ConstantY("ConstantY", "x > -150 && x < 150 ? 1 : 0", -1000, 1000);
+    return -ConstantDipoleBField * ConstantS.Eval(posY) * ConstantY.Eval(posZ);
+}
 
-        if (y > Q4_begin && y < Q4_end)
+G4double PlasmaMLPALLASMagneticField::CalculateFieldMapMode(const G4double posY, const G4double posZ) {
+    static TF1 fitFuncY("fitFuncY", symmetrizedFunctionY, -0.15, 0.15, 7);
+    static TF1 fitFuncS("fitFuncS", symmetrizedFunctionS, 3.0995, 3.7995, 7);
+    static bool paramsInitialized = false;
+
+    if (!paramsInitialized)
+    {
+        fitFuncY.SetParameters(-1.05579 + 1.15, -0.985, -1.03649 + 1.15, 0.0307999, 721.501, -1.58778 + 1.15, 0.141887);
+        fitFuncS.SetParameters(0.169992 + 3.4495, -0.806796, 0.193481 + 3.4495, 0.0405178, 1.9817, 0.0119007 + 3.4495, 0.0946281);
+        paramsInitialized = true;
+    }
+
+    return -fitFuncY.Eval(posZ / 1000) * fitFuncS.Eval(posY / 1000) * CLHEP::tesla;
+}
+
+bool PlasmaMLPALLASMagneticField::InQuadrupoleRange(const G4double posX, const G4double posZ) {
+    return (posX > -20 && posX < 20 && posZ > -20 && posZ < 20);
+}
+
+void PlasmaMLPALLASMagneticField::ApplyQuadrupoleContributions(G4double posY, G4double posX, G4double posZ, G4double *bField) const
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        const G4double Q_begin = GetQuadrupoleBegin(i);
+
+        if (const G4double Q_end = Q_begin + qlength[i]; posY > Q_begin && posY < Q_end)
         {
-            bField[0] = gradients[3]*(z*CLHEP::mm);
-            bField[2] = -gradients[3]*(x*CLHEP::mm);
+            bField[0] = gradients[i] * (posZ * CLHEP::mm);
+            bField[2] = -gradients[i] * (posX * CLHEP::mm);
         }
     }
 }
+
+G4double PlasmaMLPALLASMagneticField::GetQuadrupoleBegin(const int index) const
+{
+    G4double begin = 0;
+    for (int i = 0; i < index; ++i)
+    {
+        begin += qdrift[i] + qlength[i];
+    }
+    return begin;
+}
+
 
 //--------------------------------------
 // Setter and Getter Methods
@@ -256,11 +263,8 @@ G4double PlasmaMLPALLASMagneticField::GetGradient(size_t index) const
 {
     if (index < NumQuadrupoles)
         return gradients[index];
-    else
-    {
-        G4cerr << "Error: Invalid quadrupole index " << index << G4endl;
-        return 0.0;
-    }
+    G4cerr << "Error: Invalid quadrupole index " << index << G4endl;//throw exception
+    return 0.0;
 }
 
 /**
@@ -316,9 +320,6 @@ G4double PlasmaMLPALLASMagneticField::GetQDrift(size_t index) const
 {
     if (index < NumQuadrupoles)
         return qdrift[index];
-    else
-    {
-        G4cerr << "Error: Invalid quadrupole index " << index << G4endl;
-        return 0.0;
-    }
+    G4cerr << "Error: Invalid quadrupole index " << index << G4endl;//throw exception
+    return 0.0;
 }

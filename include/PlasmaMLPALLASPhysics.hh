@@ -84,23 +84,23 @@
  * runManager->SetUserInitialization(physicsList);
  * @endcode
  */
-class PlasmaMLPALLASPhysics : public G4VModularPhysicsList
+class PlasmaMLPALLASPhysics final : public G4VModularPhysicsList
 {
 public:
     /// Constructor: registers the selected physics modules
     PlasmaMLPALLASPhysics();
 
     /// Destructor
-    virtual ~PlasmaMLPALLASPhysics();
+    ~PlasmaMLPALLASPhysics() override;
 
-protected:
+protected://why protected?
     /**
      * @brief Defines default production thresholds for secondary particles.
      *
      * Called automatically by Geant4 during initialization.
      * Adjust this method to modify cut values globally.
      */
-    virtual void SetCuts() override;
+    void SetCuts() override;
 };
 
 #endif // PlasmaMLPALLASPhysics_h

@@ -15,7 +15,7 @@
  *  - Handling field configurations (quadrupole gradients, dipole fields).
  *  - Providing user control over geometry display.
  */
-
+//so good!!!
 #include "Geometry.hh"
 #include "G4VUserDetectorConstruction.hh"
 #include "G4PVPlacement.hh"
@@ -36,14 +36,14 @@ class PlasmaMLPALLASGeometryMessenger;
 class PlasmaMLPALLASMagneticField;
 
 
-class PlasmaMLPALLASGeometryConstruction : public G4VUserDetectorConstruction
+class PlasmaMLPALLASGeometryConstruction final : public G4VUserDetectorConstruction
 {
 public:
   /** @brief Default constructor. */
   PlasmaMLPALLASGeometryConstruction();
 
   /** @brief Destructor. */
-  ~PlasmaMLPALLASGeometryConstruction();
+  ~PlasmaMLPALLASGeometryConstruction() override;
 
   /** @name Geometry Construction */
   ///@{
@@ -96,13 +96,13 @@ public:
   G4VPhysicalVolume *Construct() override;
 
   /** @brief Print geometry parameters. */
-  void Print() const;
+  static void Print();
   ///@}
 
   /** @name Display Control */
   ///@{
-  void SetStatusDisplayGeometry(G4int statusdisplay) {fStatusDisplayGeometry = statusdisplay;};
-  void SetStatusDisplayCollimators(G4int statusdisplay) {fStatusDisplayCollimators = statusdisplay;};
+  void SetStatusDisplayGeometry(const G4int statusdisplay) {fStatusDisplayGeometry = statusdisplay;};
+  void SetStatusDisplayCollimators(const G4int statusdisplay) {fStatusDisplayCollimators = statusdisplay;};
   void SetStatusDisplayQuadrupoles(G4int statusdisplay) {fStatusDisplayQuadrupoles = statusdisplay;};
 
   const int GetStatusDisplayGeometry() const {return fStatusDisplayGeometry;}
@@ -116,7 +116,7 @@ public:
   void SetQ2Length(G4double QLength) {fQ2Length = QLength;};
   void SetQ3Length(G4double QLength) {fQ3Length = QLength;};
   void SetQ4Length(G4double QLength) {fQ4Length = QLength;};
-  void SetSourceQ1Distance(G4double distance) {fSourceQ1Distance = distance;};
+  void SetSourceQ1Distance(const G4double distance) {fSourceQ1Distance = distance;};
   void SetQ1Q2Distance(G4double distance) {fQ1Q2Distance = distance;};
   void SetQ2Q3Distance(G4double distance) {fQ2Q3Distance = distance;};
   void SetQ3Q4Distance(G4double distance) {fQ3Q4Distance = distance;};
@@ -142,8 +142,8 @@ public:
   void SetStatusMapBField(G4int status) {fStatusMapBField = status;};
   void SetConstantDipoleBField(G4double BField) {fConstantDipoleBField = BField;};
 
-  const float GetQ1Gradient() const {return fQ1Gradient;}
-  const float GetQ2Gradient() const {return fQ2Gradient;}
+  float GetQ1Gradient() const {return fQ1Gradient;}
+  float GetQ2Gradient() const {return fQ2Gradient;}
   const float GetQ3Gradient() const {return fQ3Gradient;}
   const float GetQ4Gradient() const {return fQ4Gradient;}
   const int GetStatusMapBField() const {return fStatusMapBField;}
@@ -152,7 +152,7 @@ public:
 
 private:
   /** @brief Geometry handler. */
-  Geometry *Geom;
+  Geometry *Geom = nullptr; // init all the pointers
 
   /** @brief Default materials. */
   G4Material *Vacuum;
@@ -184,7 +184,7 @@ private:
   G4double fSourceCollimatorsDistance = 3000*CLHEP::mm;
 
   /** @brief Visualization attributes (colors). */
-  G4VisAttributes *invis;
+  G4VisAttributes *invis = nullptr; // init all the pointers
   G4VisAttributes *white;
   G4VisAttributes *gray;
   G4VisAttributes *black;
@@ -308,7 +308,7 @@ private:
 
   /** @brief Rotation matrices for component orientation. */
   G4RotationMatrix DontRotate;
-  G4RotationMatrix Flip;
+  G4RotationMatrix Flip;//is there any reason to have object as members?
   G4RotationMatrix* RotationMatrix;
 
   /** @brief Thread-local magnetic field and field manager. */

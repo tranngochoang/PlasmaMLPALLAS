@@ -120,6 +120,17 @@ private:
      */
     void DefineCommands();
 
+    static void InitializeFieldToZero(G4double *bField);
+    G4double CalculateConstantDipoleField(G4double posY, G4double posZ) const;
+
+    static G4double CalculateFieldMapMode(G4double posY, G4double posZ);
+
+    static bool InQuadrupoleRange(G4double posX, G4double posZ);
+
+    void ApplyQuadrupoleContributions(G4double posY, G4double posX, G4double posZ, G4double *bField) const;
+
+    G4double GetQuadrupoleBegin(int index) const;
+
     G4double ConstantDipoleBField = 0.0 * CLHEP::tesla; ///< Constant dipole field value
     std::array<G4double, NumQuadrupoles> gradients = {}; ///< Quadrupole gradients [T/m]
     std::array<G4double, NumQuadrupoles> qlength = {};   ///< Quadrupole lengths [mm]

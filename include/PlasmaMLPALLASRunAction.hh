@@ -122,7 +122,7 @@ public:
 
   /// Generic template to update cumulative statistics in a ROOT tree
   template<typename T>
-  void UpdateStatistics(T& stats, const T& newStats, TTree* tree);
+  static void UpdateStatistics(T& stats, const T& newStats, TTree* tree);
 
   // --- Specific statistics update methods ---
   void UpdateStatisticsGlobalInput(RunTallyGlobalInput);
